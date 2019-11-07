@@ -1,0 +1,28 @@
+## to fisbatch into a single haswell core, copy and paste the following, this wiill give you a shell for 6 hours
+fisbatch -n 1 -N 1 -p general --exclude=cn[65-69,71-136,325-343,345-353,355-358,360-364,369-398,400-401],gpu[07-10]
+or
+srun -n 1 -p general -t 06:00:00 -x cn[65-69,71-136,325-343,345-353,355-358,360-364,369-398,400-401],gpu[07-10] --pty bash
+
+# to load gromacs on that haswell core you just fisbatched into, copy and paste the following
+module avail
+source /shared/maylab/scripts/bash/modload.sh
+modload gromacs/2019/haswell-gpu-basic
+
+# to load xmgrace on that haswell core you fisbatched into, copy and paste the following
+modload grace/5.1.23
+
+# alternatively, copy and paste this alias into your '~/.bashrc' file, and just type xvg into the command line any time you want to use xmgrace to plot stuff
+alias xvg='module load intelics/2013.1.039-compiler libjpeg-turbo/1.5.90 libpng/1.6.23 zlib/1.2.8-ics motif/2.3.4 grace/5.1.23'
+
+# after loading the xmgrace module, you open a file in xmgrace with a command like the following
+xmgrace file_name.xvg
+
+# to submit a script to the cluster, use the command sbatch like below
+sbatch submit.sh
+
+# to check the status of a script, use the squeue and grep command with your netID, like this
+squeue -a | grep erm12009
+
+# to cancel a job, use the job number, always 7 digits, and the scancel command
+scancel 1234567
+  
