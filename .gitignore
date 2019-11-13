@@ -1,0 +1,12 @@
+# GROMACS
+#
+# Binary files
+*.tpr
+*.trr
+# Text files generated
+*.log
+# Backup files
+\#*\#
+
+# SLURM
+*.out
