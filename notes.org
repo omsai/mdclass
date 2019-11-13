@@ -1,0 +1,129 @@
+* Class 1 <2019-11-07 Thu>
+Started on MD tutorials: http://www.mdtutorials.com/gmx/
+
+To run GROMACS:
+- GROMPP - GROMACS Pre-processor - creates binary (*.tpr)
+  - Structure (*.pdb) / GROMACS modified PDB (*.gro)
+  - Force field - Topology (*.top) / (*.itp)
+  - Engine - Simulation parameters (*.mdp)
+- MDRUN - reads the *.tpr binary file
+  - Movie - Trajectory binary file (*.trr / *.xtc).  Can also store
+    velocities but we generally don't use them.  XTC are lower
+    precision than the TRR files.
+  - Energy file (*.edr)
+  - Log informational file (*.log)
+
+** Limitations of MD:
+
+1. Cannot model reactions: breaking and forming bonds; distribution
+   models.  Instead we model an atom as a particle; as a point.  No
+   electrons or protons floating around.  Are ways to work around
+   this but generally model chemical reactions is the domain of
+   quantum chemistry which is drastically more computationally
+   expensive.  We study classical reactions.  Can have a small
+   region that's quantum mechanical and the rest classical.
+2. Forcefields are a model, not reality!  Continue to be improved
+   but there are artifacts in there.  Anomolous behavior might be
+   finding something cool or pushing up against an artifact or
+   forcefields.  Need to follow up with experimental methods.  Can
+   try reproducing with different forcefields.
+3. Time scales and length scales are limited.  Even a bacterial cell
+   is beyond what anyone has done.  People have simulated sections
+   of cytoplasm with many proteins: millions of atoms, diffusion in
+   crowded environments.
+4. Machine learning is addressing many of these issues.  Using it to
+   create new forcefields where we don't understand the physics but
+   we won't be constrained on not being able to model the reactions.
+
+Stephen Rohit Papu is using coarser grained models to simulate
+condenates in cells with intrinsically disordered domains.  Quite big
+systems but you should be able to scale it down.  Can help you
+understand why genetic material might segregate.
+
+** Models and engine
+
+These are synonymous terms:
+1. Structure (Only has positions)
+2. Model / Force Field / Potential Function (Mathematical
+   representation of energy that helps you go from positions to
+   movement)
+3. Software / MD Engine / Integrator (Often linked to model, but
+   does't have to be.  Can have software for MD and use different
+   forcefields and run in the same MD engine.  GROMACS lets you do
+   that to some extent.  Historically people in this field were having
+   to figure out both sides of the model and the software.)
+
+** Historic players
+
+- CHARMM (Harvard, Martin Karplus, Nobel prize 2013) and AMBER (UCSF,
+  Peter Kollman but died at relative young age, now carried by David
+  Case at Rutgers).
+- Have accompanying forcefields with several different flavors.
+- Both softwares very flexible.  Have modules that let you do very
+  fancy things.  Steep learning curve to using them.  CHARMM has its
+  own scripting language one needs to learn.  Considerably more
+  complicated than GROMACS.
+- Used to be slow for a long time.  AMBER is quite fast now.  Not sure
+  about the status of CHARMM.  Second wave of packages aimed more
+  towards speed.
+
+** Newer packages
+
+- GROMACS
+- NAMD (Highly scalable on CPUs)
+- OPENMM (Very fast on GPUs - the thing to learn now)
+- DESMOND (Schrodinger)
+- LAMPPS (Material science)
+
+** Force fields
+
+- Are the model.
+- 2 big players are the historic groups
+  - CHARMM (36m) - Alex MacKerell at the University of Maryland
+  - AMBER (FF14SB) - Carlos Simmerling at Stony Brook
+- Minor players
+  - OPLS - used in Schrodinger.  Developed at Yale by Bill Jorgenson.
+    Not bad, but lacks flexibility.
+  - GROMOS - initially linked with GROMACS package.  Not sure how
+    actively developed.  Different than other models: "united atom"
+    model so many hydrogens are lumped in instead of being explicitly
+    represented: e.g. single methyl group instead of explicit H-atoms.
+    CHARMM has probably surpassed it in terms of lipid simulations.
+- No hard evidence that CHARMM or AMBER are better than the other for
+  proteins.
+- CHARMM better for lipids.
+- AMBER better for nucleic acids.
+
+- F = ma.  Take a tiny step in time and deflect all atoms along their
+  forces.  That's molecular dynamics!  So the question is how do you
+  calculate those forces?
+- Bonded terms vs non-bonded terms.
+  - Bonded = need to describe the bond.  In CHARMM, called harmonic
+    energy term.  b_0 is the target value that is set in the force
+    field.  If I have a C bound to H, that distance should be ~1.2
+    Angstroms.  In the structure if the distance is different than
+    that there will be a harmonic penalty.
+  - UB + Angle
+    - UB = Uri Bradley
+    - Angle potential
+    - UB and Angle should be coupled, but having both improves the
+      angles.
+  - Dihedrals = Planes and angles between planes.  Energy barrier in
+    going from cis- to trans-configuration.  Has a cosine function.
+  - Improper dihedral to keep ring structures flat.
+- Non-bond
+  - Can have charges even inside a "neutral" amino acid!  Coulombic
+    interactions.
+  - Even though we ignore electrons in our model, when two neutral
+    molecules are near eachother, they induce a dipole in each other
+    to create a small partial negative and positive charge.  Called
+    "van der Waals" force.  If they get too close the electron clouds
+    overlap and start to repel.
+- We're only talking about potential energy at this point.
+- Kinetic energy is modeled in a more global way.  We set temperatures
+  in the simulations.  Temperature affects velocities.
+- We try to simulate in test tube conditions of constant temperature
+  and pressure; laboratory conditions.
+- Can setup pH by setting up the charges in your system, so they will
+  remain constant throughout.  Can capture a lot by changing the
+  charges in the beginning.
