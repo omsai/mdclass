@@ -127,3 +127,16 @@ These are synonymous terms:
 - Can setup pH by setting up the charges in your system, so they will
   remain constant throughout.  Can capture a lot by changing the
   charges in the beginning.
+
+* Project
+
+- PRO-seq protocol:
+  - [[https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3974810/bin/NIHMS563579-supplement-supplement.pdf][Kwak 2013]]
+  - [[https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5502525/][Mahat 2016]] (Steps numbers used below)
+
+- [[https://www.thermofisher.com/order/catalog/product/11205D#/11205D][ThermoFisher M-280 Streptavidin beads]] = [[https://www.thermofisher.com/us/en/home/references/protocols/proteins-expression-isolation-and-analysis/immunoprecipitation-protocol/dynabeads-m-280-streptavidin.html][2.8 um in diameter]]
+  - Streptavidin-Biotin interaction = K_d = 1e-15
+- 50 ul binding buffer
+  - Binding buffer = 10 mM Tris-HCL pH 7.4, 300 mM NaCl, 0.1%
+    (vol/vol) Triton X-100 in DEPC H2O
+- (Step 23) 50 ml RNA + 50 ml beads
