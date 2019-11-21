@@ -1,3 +1,135 @@
+* Class 2 <2019-11-14 Thu>
+- The job run will also output a .gro file for the last frame.
+- Let's inspect the output files from our last run.
+
+** minim.mdp
+
+- Forcefield is not a perfect representation of reality
+- Energy minimization tries to fix unfavorable (integrator = steep)
+  - Other integration schemes are molecular dynamics, and lastly
+    Langevin dynamics which is another form of MD which involves some
+    random forces; historically running without solvent or implicit
+    solvent needed some stochastic nature of the solvent.
+- Either run for 50,000 steps (emstep)
+- Or stop at the tolerance (emtol)
+
+** Energy minimization
+
+- Steepest gradient descent
+  - Atom only moves ~ 1 Angstrom.  Step size gets adjusted during the
+    simulation.  If energy goes down, we take larger steps.  If we
+    over step the energy goes up.  We keep scaling the step size to
+    find the minimum.
+
+** Computing forces
+
+- Neighbor list is not used in computation, but nevertheless is
+  tracked in case any of them move into your region of interest.
+
+** em.log
+
+- Instead of grepping out values, use the builtin tools.
+  #+BEGIN_SRC sh
+    gmx energy -f em.edr -o potential.xvg
+    # Enter 10
+  #+END_SRC
+- See output with xmgrace.
+
+** nvt.mdp
+
+- nvt:
+  - v = constant volume
+  - t = constant temperature
+- Timestep is 2 femtoseconds.  Taking too big of a timestep creates
+  instability in the system!  Most modern forcefields are 2 fs.  With
+  50,000 steps this comes out to a 100 picosecond simulation.
+- Coordinates written out every 500 steps.
+- A common optimization is constraining the hydrogen-bonds so we can
+  take steps of 2 fs instead of 1 fs.
+- Need to simulate temperature!  Because timestep inherently removes
+  dynamic nature of system.  A few ways of simulating temperature.
+  - Need 2 temperatures because in theory we could have a cold protein
+    in a hot protein or a hot protein in a cold solvent.
+- You need velocities to start of the simulation.  That's why there's
+  a clause to generate velocities.  Particles should have a "Maxwell"
+  distribution; not all particles are moving at the same velocity.
+  Maxwell distribution is statistically and mechanically correct.
+  Also uses a generated random seed.
+
+** Restraints
+
+- Sometimes we want a protein to stay in its confirmation consistent
+  with its crystal structure.
+- In our nvt.mdp file we see ~define = -DPOSRES~ which corresponds to
+  including the posre.itp file in our topol.top file.
+
+** VMD
+
+- Visualized .gro and .trr files in VMD.
+
+** Crop
+
+- ~mdx trjcat~ allows you to shorten your GB trajectory files to
+  molecules of interest.
+
+** Analysis
+
+- RMSD tells you how the structure changes in time averaged over
+  potentially all atoms in your system, or the atoms of your choosing.
+  - We have people calculate RMSD, but not very informative.  Helps
+    you see something bad happening or can help you see whether
+    something is not changing that you expect to.  Watch the movie and
+    identify the parts changing, or identify important structural
+    elements and measure their distances and angles.
+- RMSF (F = fluctuation) tells you how much each atom fluctuates with
+  respect to its average position over the course of the simulation.
+  Tells you what things have high flexibility (usually loops) and low
+  flexibility (usually secondary structure in the core of your
+  protein).
+- Anything below 2 Angstroms is negligible movement.
+- RMSF can average over a conformational change which would appear as
+  an arc.
+
+** Journal papers
+
+- Best practices in journal called "Live Coms".  Not presenting
+  science, but informatively presenting ways to do molecular
+  dynamics.  livecomsjournal.org "Best Practices for Foundations in
+  Molecular Simulations [ARticle v1.0]".  How to do the calculations;
+  what to think about when doing the calculations.
+- In terms of reporting results, PNAS (but check contributed vs
+  submitted article).
+- ACS and Springer journals.
+- Journal of Physical Chemistry is not top tier, but OK.
+- Biophysical journal.
+- For membrane, Langmir is a good journal
+- PLoS CompBio is generally pretty good.
+
+** CHARMM-GUI
+
+- [[charmm-gui.org]]
+- Walk though of website input generators.
+  - 3HTB format.
+  - Choose parts of the system to keep and parts to build.
+  - Can do a whole lot of things in manipulation.  Prompts to fill in
+    missing segments.  The problem with small molecules is they are
+    not in our force field: contains proteins and nucleic acid.  But
+    does not contain common things like ADP and ATP; is the thing you
+    want to simulate in the force field?  Even if no one has
+    parametrized the drug before there may be something similar.  The
+    server tries to fill it in for you.  Does this by looking for
+    chemical similarities.
+
+** Quantum Chemistry
+
+- How do we trust and substitute similar molecules?
+- Rely on others who have done the quantum chemical calculations and
+  translated them into forcefields.
+- Gaussian quantum chemistry software basis sets are like force
+  fields.  But translating to a classical force field of partial
+  charges of Gaussian to partial charges of CHARMM and Amber are
+  different; there is subtlety there.
+
 * Class 1 <2019-11-07 Thu>
 Started on MD tutorials: http://www.mdtutorials.com/gmx/
 
@@ -140,3 +272,13 @@ These are synonymous terms:
   - Binding buffer = 10 mM Tris-HCL pH 7.4, 300 mM NaCl, 0.1%
     (vol/vol) Triton X-100 in DEPC H2O
 - (Step 23) 50 ml RNA + 50 ml beads
+
+- Martini Coarse-Grained Force Field: Extension to RNA
+  - Biophys 2017 doi:10.1016/j.bpj.2017.05.043
+
+- Searched for biotin structure:
+  - On [[rcsb.org]]
+  - NIH article J. Comer 2012 mentioned they received a CHARMM
+    compatible biotin structure for their simulation.
+
+- Think about radius of gyration of RNA.

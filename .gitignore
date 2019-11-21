@@ -1,8 +1,12 @@
 # GROMACS
 #
 # Binary files
+*.cpt
+*.edr
 *.tpr
 *.trr
+*.xtc
+*.xvg
 # Text files generated
 *.log
 # Backup files
