@@ -282,3 +282,15 @@ These are synonymous terms:
     compatible biotin structure for their simulation.
 
 - Think about radius of gyration of RNA.
+
+- Creating input files:
+  - Can't get past first step in CHARMM-GUI using martini22p because
+    it asks for a PDB ID or PDB file.
+  - Searched for original Martini paper to see show they did
+    single-stranded RNA modeling.  In their test systems they
+    simulated polyU and polyT oligonucleotides from 10 to 40 bases at
+    different NaCl concentrations:
+    https://www.sciencedirect.com/science/article/pii/S0006349517306124
+  - Web tutorial mentions using dsRNA structure.  E-mailed Ignacio
+    Faustino for help using Martini's RNA package for simulating ssRNA
+    like they did in their paper.
