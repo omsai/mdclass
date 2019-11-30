@@ -24,8 +24,6 @@ cancel_remaining() {
 	exit 0
     fi
 }
-cancel_remaining
-echo "Running job because no result file $file_result found."
 
 module purge
 
@@ -51,20 +49,15 @@ if [ ! -f step5_production.tpr ]; then
 	   gmx_mpi mdrun \
 	   -deffnm step5_production \
 	   -maxh 11.5
-else
-    echo "Found existing production tpr file..."
 fi
-
 # Restart Production >> step5
-if [ -f $file_result ] && [ ! -f step5_production.gro ]; then
+if [ ! -f step5_production.gro ]; then
     echo "Creating production gro file..."
     mpirun -np $SLURM_NTASKS \
 	   gmx_mpi mdrun \
 	   -deffnm step5_production \
 	   -cpi step5_production.cpt \
 	   -maxh 11.5
-else
-    echo "Found existing production gro file..."
 fi
 
 # Process Trajectory for smaller download
@@ -72,11 +65,11 @@ if [ ! -f $file_result ] && [ -f step5_production.gro ] ; then
     echo "Creating production xtc file..."
     echo 0 |
 	gmx_mpi trjconv \
-		-f $file_result \
+		-f step5_production.xtc \
 		-s step5_production.tpr \
 		-dt 100 -pbc whole \
 		-o $file_result
 fi
 
-echo "Job complete!  Cancelling queued jobs."
+echo "Job complete!"
 cancel_remaining
