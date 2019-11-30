@@ -25,6 +25,7 @@ cancel_remaining() {
     fi
 }
 cancel_remaining
+echo "Running job because no result file $file_result found."
 
 module purge
 
