@@ -294,3 +294,73 @@ These are synonymous terms:
   - Web tutorial mentions using dsRNA structure.  E-mailed Ignacio
     Faustino for help using Martini's RNA package for simulating ssRNA
     like they did in their paper.
+  - Geno advised the sequence after biotin is
+    GATCGTCGGACTGTAGAACTCTGAAC.
+  - Created PDB file using RNA Composer:
+    http://rnacomposer.cs.put.poznan.pl/
+  - Ran using CHARMM-GUI PDB Reader using default options
+    http://www.charmm-gui.org/?doc=input/download&jobid=7436062055
+  - Ran CHARMM PDB through the CHARMM-GUI Solution Builder using:
+    http://www.charmm-gui.org/?doc=input/download&jobid=7436099121
+    - (Step 2) Add ions
+      - Include ions: 0.3 M NaCl
+    - (Step 4) Input file generation: GROMACS
+  - Ran equilibration using the SLURM batch script:
+    file://~/class/project/charmm-gui-7436099121/gromacs/CGUI_protein_eq.sh
+  - Check step4.1_equilibration.gro in VMD.
+  - To restrain movement of the 3' end of the G base, we first need to
+    create a group name for the atom (at index 30 in the .gro file):
+    #+BEGIN_SRC sh
+      gmx make_ndx -f step4.1_equilibration.gro
+    #+END_SRC
+  - Create the restraint using our newly created index.ndx file with
+    the "a_30" group to create the posre.itp file:
+    #+BEGIN_SRC sh
+      gmx genrestr -f step4.1_equilibration.gro -n index.ndx
+    #+END_SRC
+  - Add restraint to parameters file step5_production.mdp:
+    #+BEGIN_SRC conf
+      define                  = -DPOSRES
+    #+END_SRC
+  - Add restraint to the end of the topology file toppar/RNAA.itp:
+    #+BEGIN_SRC c
+      #ifdef POSRES
+      #include "posres.itp"
+      #endif
+    #+END_SRC
+  - Modify step5_production.mdp to use simpler SYSTEM:
+    #+BEGIN_SRC conf
+      tc_grps                 = SYSTEM
+      tau_t                   = 1.0
+      ref_t                   = 303.15
+      ...
+      comm_grps               = SYSTEM
+    #+END_SRC
+  - Run benchmark job sub_bench.sh. Output of:
+    #+BEGIN_SRC sh
+      tail -n4 {24,48,72,96}.log
+    #+END_SRC
+    #+BEGIN_SRC fundamental
+      ==> 24.log <==
+                       (ns/day)    (hour/ns)
+      Performance:       39.009        0.615
+      Finished mdrun on rank 0 Thu Nov 21 15:56:33 2019
+
+
+      ==> 48.log <==
+                       (ns/day)    (hour/ns)
+      Performance:       62.175        0.386
+      Finished mdrun on rank 0 Thu Nov 21 15:57:18 2019
+
+
+      ==> 72.log <==
+                       (ns/day)    (hour/ns)
+      Performance:       94.479        0.254
+      Finished mdrun on rank 0 Thu Nov 21 15:57:48 2019
+
+
+      ==> 96.log <==
+                       (ns/day)    (hour/ns)
+      Performance:      121.055        0.198
+      Finished mdrun on rank 0 Thu Nov 21 15:58:14 2019
+    #+END_SRC

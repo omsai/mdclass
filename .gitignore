@@ -14,3 +14,7 @@
 
 # SLURM
 *.out
+
+# CHARMM-GUI
+project/charmm-gui-*/*
+project/charmm-gui.tgz

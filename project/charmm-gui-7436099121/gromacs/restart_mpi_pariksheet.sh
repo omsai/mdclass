@@ -1,0 +1,67 @@
+#!/bin/bash
+#SBATCH -t 12:00:00
+#SBATCH -n 48
+#SBATCH -p general
+#-SBATCH -n 4
+#-SBATCH -p debug
+#SBATCH -J restart
+#SBATCH --dependency=singleton
+#SBATCH -o %j.out
+#SBATCH --exclude=cn[65-69,71-136,325-343,345-353,355-358,360-364,369-398,400-401],gpu[07-10]
+
+# If our result file is created, cancel all remaining jobs.
+cancel_remaining() {
+    if [ -f production_pbc.xtc ]; then
+	name=$(sacct -nX -j $SLURM_JOB_ID -o jobname)
+	ids=$(sacct -nX --name=$name -o jobid)
+	echo $ids | xargs -n1 scancel
+	exit 0
+    fi
+}
+cancel_remaining
+
+module purge
+
+export MODULEPATH=/shared/maylab/mayapps/mod:$MODULEPATH
+source /shared/maylab/scripts/bash/modload.sh
+modload gromacs/2019/haswell-mpi
+
+# Files
+gro=step4.1_equilibration.gro
+top=topol.top
+ndx=index.ndx
+
+# Production >> step5
+if [ ! -f step5_production.tpr ]; then
+    gmx_mpi grompp \
+	    -f step5_production.mdp \
+	    -o step5_production.tpr \
+	    -c $gro \
+	    -r $gro \
+	    -p $top
+    mpirun -np $SLURM_NTASKS \
+	   gmx_mpi mdrun \
+	   -deffnm step5_production \
+	   -maxh 11.5
+fi
+
+# Restart Production >> step5
+if [ -f step5_production.xtc ] && [ ! -f step5_production.gro ]; then
+    mpirun -np $SLURM_NTASKS \
+	   gmx_mpi mdrun \
+	   -deffnm step5_production \
+	   -cpi step5_production.cpt \
+	   -maxh 11.5
+fi
+
+# Process Trajectory for smaller download
+if [ -f step5_production.gro ] && [ ! -f production_pbc.xtc ]; then
+    echo 0 |
+	gmx_mpi trjconv \
+		-f step5_production.xtc \
+		-s step5_production.tpr \
+		-dt 100 -pbc whole \
+		-o production_pbc.xtc
+fi
+
+cancel_remaining
