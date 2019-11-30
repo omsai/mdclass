@@ -7,7 +7,12 @@
 #SBATCH --job-name restart
 #SBATCH --dependency singleton
 #SBATCH --output %j.out
-#SBATCH --exclude cn[65-69,71-136,325-343,345-353,355-358,360-364,369-398,400-401],gpu[07-10]
+# Subset to haswell nodes.
+# 1) Find node architecture using gcc:
+#    clush -Bw @cpu:all "/apps2/gcc/9.2.0/bin/gcc -Q -march=native --help=target | grep '  -march' | awk '{print \$2}'"
+# 2) Invert the set:
+#    nodeset -f @cpu:all -x cn[137-320]
+#SBATCH --exclude cn[65-69,71-136,325-353,355-364,369-398,400-401],gpu[03-11],gtx[01-16]
 
 # If our result file is created, cancel all remaining jobs.
 file_result=step5_production_pbc.xtc
