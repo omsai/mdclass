@@ -364,3 +364,7 @@ These are synonymous terms:
       Performance:      121.055        0.198
       Finished mdrun on rank 0 Thu Nov 21 15:58:14 2019
     #+END_SRC
+- Told Ignacio Faustino about my workaround using RNA composer to
+  create a PDB file for single-stranded RNA.  That tool was new to
+  him; he was more familiar with NAFlex and AmberTools that are freely
+  available.
