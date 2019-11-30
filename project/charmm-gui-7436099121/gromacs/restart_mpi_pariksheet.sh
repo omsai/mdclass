@@ -14,6 +14,8 @@
 #    nodeset -f @cpu:all -x cn[137-320]
 #SBATCH --exclude cn[65-69,71-136,325-353,355-364,369-398,400-401],gpu[03-11],gtx[01-16]
 
+set -e
+
 # If our result file is created, cancel all remaining jobs.
 file_result=step5_production.trr
 cancel_remaining() {
@@ -38,17 +40,33 @@ ndx=index.ndx
 
 # Production >> step5
 if [ ! -f step5_production.tpr ]; then
-    echo "Creating production tpr file..."
+    echo "Creating tpr file..."
     gmx_mpi grompp \
 	    -f step5_production.mdp \
 	    -o step5_production.tpr \
 	    -c $gro \
 	    -r $gro \
 	    -p $top
+fi
+
+if [ ! -f step5_production.trr ]; then
+    echo "Creating trr file..."
     mpirun -np $SLURM_NTASKS \
 	   gmx_mpi mdrun \
 	   -deffnm step5_production \
 	   -maxh 11.5
+fi
+
+# Process Trajectory for smaller download
+if [ -f $file_result ] ; then
+    echo "Creating xtc file..."
+    echo 0 |
+	gmx_mpi trjconv \
+		-f $file_result \
+		-s step5_production.tpr \
+		-dt 100 \
+		-pbc whole \
+		-o production.xtc
 fi
 
 echo "Job complete!"
