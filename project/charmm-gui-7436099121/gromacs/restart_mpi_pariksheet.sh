@@ -40,6 +40,7 @@ ndx=index.ndx
 
 # Production >> step5
 if [ ! -f step5_production.tpr ]; then
+    echo "Creating production tpr file..."
     gmx_mpi grompp \
 	    -f step5_production.mdp \
 	    -o step5_production.tpr \
@@ -50,19 +51,25 @@ if [ ! -f step5_production.tpr ]; then
 	   gmx_mpi mdrun \
 	   -deffnm step5_production \
 	   -maxh 11.5
+else
+    echo "Found existing production tpr file..."
 fi
 
 # Restart Production >> step5
 if [ -f $file_result ] && [ ! -f step5_production.gro ]; then
+    echo "Creating production gro file..."
     mpirun -np $SLURM_NTASKS \
 	   gmx_mpi mdrun \
 	   -deffnm step5_production \
 	   -cpi step5_production.cpt \
 	   -maxh 11.5
+else
+    echo "Found existing production gro file..."
 fi
 
 # Process Trajectory for smaller download
 if [ ! -f $file_result ] && [ -f step5_production.gro ] ; then
+    echo "Creating production xtc file..."
     echo 0 |
 	gmx_mpi trjconv \
 		-f $file_result \
@@ -71,4 +78,5 @@ if [ ! -f $file_result ] && [ -f step5_production.gro ] ; then
 		-o $file_result
 fi
 
+echo "Job complete!  Cancelling queued jobs."
 cancel_remaining
