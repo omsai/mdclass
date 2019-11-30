@@ -1,13 +1,13 @@
 #!/bin/bash
-#SBATCH -t 12:00:00
-#SBATCH -n 48
-#SBATCH -p general
-#-SBATCH -n 4
-#-SBATCH -p debug
-#SBATCH -J restart
-#SBATCH --dependency=singleton
-#SBATCH -o %j.out
-#SBATCH --exclude=cn[65-69,71-136,325-343,345-353,355-358,360-364,369-398,400-401],gpu[07-10]
+#SBATCH --time 12:00:00
+#SBATCH --ntasks 48
+#SBATCH --partition general
+#-SBATCH --ntasks 4
+#-SBATCH --partition debug
+#SBATCH -job-name restart
+#SBATCH --dependency singleton
+#SBATCH --output %j.out
+#SBATCH --exclude cn[65-69,71-136,325-343,345-353,355-358,360-364,369-398,400-401],gpu[07-10]
 
 # If our result file is created, cancel all remaining jobs.
 cancel_remaining() {
