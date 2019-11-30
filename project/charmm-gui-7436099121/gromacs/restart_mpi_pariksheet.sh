@@ -15,7 +15,7 @@
 #SBATCH --exclude cn[65-69,71-136,325-353,355-364,369-398,400-401],gpu[03-11],gtx[01-16]
 
 # If our result file is created, cancel all remaining jobs.
-file_result=step5_production_pbc.xtc
+file_result=step5_production.trr
 cancel_remaining() {
     if [ -f $file_result ]; then
 	name=$(sacct -nX -j $SLURM_JOB_ID -o jobname)
@@ -49,26 +49,6 @@ if [ ! -f step5_production.tpr ]; then
 	   gmx_mpi mdrun \
 	   -deffnm step5_production \
 	   -maxh 11.5
-fi
-# Restart Production >> step5
-if [ ! -f step5_production.gro ]; then
-    echo "Creating production gro file..."
-    mpirun -np $SLURM_NTASKS \
-	   gmx_mpi mdrun \
-	   -deffnm step5_production \
-	   -cpi step5_production.cpt \
-	   -maxh 11.5
-fi
-
-# Process Trajectory for smaller download
-if [ ! -f $file_result ] && [ -f step5_production.gro ] ; then
-    echo "Creating production xtc file..."
-    echo 0 |
-	gmx_mpi trjconv \
-		-f step5_production.xtc \
-		-s step5_production.tpr \
-		-dt 100 -pbc whole \
-		-o $file_result
 fi
 
 echo "Job complete!"
